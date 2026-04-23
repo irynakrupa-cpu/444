@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soulmate Finder</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary-bg: #ffffff;
+            --secondary-bg: #fdfdfd;
+            --accent-gradient: linear-gradient(45deg, #00f2fe 0%, #4facfe 50%, #f093fb 100%);
+            --text-main: #1a1a1a;
+            --text-secondary: #4a4a4a;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-main);
+            overflow: hidden; /* Забороняємо скрол всього екрану, щоб зафіксувати кнопку */
+        }
+
+        .phone-screen {
+            width: 100%;
+            max-width: 450px;
+            height: 100vh;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            background: var(--secondary-bg);
+        }
+
+        .page {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            width: 100%;
+        }
+
+        .page.active {
+            display: flex;
+        }
+
+        /* Область прокрутки */
+        .scrollable-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 40px 20px 120px 20px; /* Відступ знизу для кнопки */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Фото */
+        .photo-container {
+            width: 280px;
+            height: 280px;
+            border-radius: 40px;
+            padding: 6px;
+            background: var(--accent-gradient);
+            flex-shrink: 0;
+            margin-bottom: 25px;
+            box-shadow: 0 15px 35px rgba(79, 172, 254, 0.2);
+        }
+
+        .photo-inner {
+            width: 100%;
+            height: 100%;
+            background: #fff;
+            border-radius: 34px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .photo-inner img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .plus-icon {
+            font-size: 70px;
+            color: #e0e0e0;
+            font-weight: 200;
+        }
+
+        /* Типографіка */
+        h1 {
+            font-size: 32px;
+            font-style: italic;
+            text-transform: uppercase;
+            font-weight: 900;
+            margin: 10px 0;
+            color: var(--text-main);
+        }
+
+        .zodiac-row {
+            display: flex;
+            gap: 20px;
+            margin: 15px 0;
+            font-weight: 700;
+            font-style: italic;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .main-text {
+            font-size: 16px;
+            line-height: 1.8;
+            color: var(--text-secondary);
+            text-align: center;
+            max-width: 320px;
+        }
+
+        /* Фіксована панель кнопок */
+        .bottom-actions {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 20px;
+            background: linear-gradient(transparent, var(--secondary-bg) 30%);
+            display: flex;
+            justify-content: center;
+            pointer-events: none; /* Щоб не блокувати кліки під градієнтом */
+        }
+
+        .btn {
+            pointer-events: auto; /* Повертаємо кліки кнопці */
+            width: 90%;
+            padding: 18px;
+            border-radius: 50px;
+            border: none;
+            font-weight: 800;
+            font-size: 20px;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            transition: 0.2s;
+        }
+
+        .btn-ok { background: #fff; color: #000; }
+        .btn-insights { 
+            background: var(--accent-gradient); 
+            color: #fff;
+            box-shadow: 0 10px 25px rgba(79, 172, 254, 0.4);
+        }
+
+        .btn:active { transform: scale(0.96); }
+
+        /* Декор */
+        .heart-float {
+            position: absolute;
+            font-size: 24px;
+            opacity: 0.5;
+            top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="phone-screen">
+    
+    <div id="page1" class="page active">
+        <div class="scrollable-content">
+            <div class="photo-container">
+                <div class="photo-inner" onclick="uploadUserPhoto()">
+                    <div id="plusIcon" class="plus-icon">+</div>
+                    <img id="userImg" src="" style="display:none;">
+                </div>
+            </div>
+            <h1>Upload Photo</h1>
+        </div>
+        <div class="bottom-actions">
+            <button class="btn btn-ok" onclick="showSoulmate()">OK</button>
+        </div>
+    </div>
+
+    <div id="page2" class="page">
+        <div class="scrollable-content">
+            <span class="heart-float" style="left: 10%">❤️</span>
+            <span class="heart-float" style="right: 10%">💖</span>
+
+            <div class="photo-container">
+                <div class="photo-inner">
+                    <img src="https://i.ibb.co/nqVPKSyg/IMG-3914.jpg" alt="Soulmate">
+                </div>
+            </div>
+
+            <h1>Your Soulmate</h1>
+
+            <div class="zodiac-row">
+                <span>☀️ GEMINI</span>
+                <span>🌙 CAPRICORNN</span>
+            </div>
+
+            <div class="main-text">
+                <p>You are my fulcrum and my personal 'earthly' pole. While I, like a true Gemini, soar in the clouds and generate a million ideas per second under your bright sun, you gently illuminate my path with your Capricorn calm.</p>
+                <p>We are like day and night on the same horizon: I am your noise and inspiration, you are my silence and reliability.</p>
+                <p>Our connection transcends the ordinary boundaries of the stars. In every look, there is a galaxy of understanding, and in every touch, a universe of comfort. You bring structure to my chaos, and I bring color to your stillness. Together, we are a perfect orbit of love and destiny.</p>
+            </div>
+        </div>
+
+        <div class="bottom-actions">
+            <button class="btn btn-insights" onclick="celebrate()">GET INSIGHTS</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function uploadUserPhoto() {
+        const plus = document.getElementById('plusIcon');
+        const img = document.getElementById('userImg');
+        img.src = "https://i.ibb.co/x8HWW2qS/IMG-3913.jpg";
+        img.style.display = "block";
+        plus.style.display = "none";
+    }
+
+    function showSoulmate() {
+        document.getElementById('page1').classList.remove('active');
+        document.getElementById('page2').classList.add('active');
+    }
+
+    function celebrate() {
+        const scalar = 2.5;
+        const heart = confetti.shapeFromText({ text: '❤️', scalar });
+
+        // Основний вибух
+        confetti({
+            shapes: [heart],
+            particleCount: 40,
+            spread: 100,
+            origin: { y: 0.8 },
+            colors: ['#ff0000', '#ff69b4', '#ff85a2']
+        });
+
+        // Бічні салюти
+        setTimeout(() => {
+            confetti({
+                shapes: [heart],
+                particleCount: 15,
+                angle: 60,
+                spread: 55,
+                origin: { x: 0, y: 0.8 }
+            });
+            confetti({
+                shapes: [heart],
+                particleCount: 15,
+                angle: 120,
+                spread: 55,
+                origin: { x: 1, y: 0.8 }
+            });
+        }, 200);
+    }
+</script>
+
+</body>
+</html>
